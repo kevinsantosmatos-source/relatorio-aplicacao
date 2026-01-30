@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatório de Aplicação</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+      border-radius: 8px;
+    }
+    h2 {
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 6px;
+      margin-top: 5px;
+    }
+    .produto {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Identificação</h2>
+  <label>Produtor</label>
+  <input id="produtor">
+
+  <label>Fazenda</label>
+  <input id="fazenda">
+
+  <label>Operador</label>
+  <input id="operador">
+
+  <label>Data</label>
+  <input type="date" id="data">
+
+  <h2>Dados da Aplicação</h2>
+  <label>Área (ha)</label>
+  <input type="number" id="area" step="0.01" oninput="calcularVolume()">
+
+  <label>Volume de calda (L/ha)</label>
+  <input type="number" id="volumeCalda" step="0.01" oninput="calcularVolume()">
+
+  <label>Volume total (L)</label>
+  <input id="volumeTotal" disabled>
+
+  <h2>Produtos Aplicados</h2>
+  <div id="produtos"></div>
+  <button onclick="adicionarProduto()">+ Adicionar Produto</button>
+
+  <br><br>
+  <button onclick="gerarPDF()">📄 Gerar PDF</button>
+</div>
+
+<script>
+  function calcularVolume() {
+    const area = parseFloat(document.getElementById('area').value) || 0;
+    const volume = parseFloat(document.getElementById('volumeCalda').value) || 0;
+    document.getElementById('volumeTotal').value = (area * volume).toFixed(2);
+  }
+
+  function adicionarProduto() {
+    const div = document.createElement('div');
+    div.className = 'produto';
+    div.innerHTML = `
+      <label>Produto</label>
+      <input class="nomeProduto">
+
+      <label>Dose</label>
+      <input type="number" class="dose" step="0.01">
+
+      <label>Unidade</label>
+      <select class="unidade">
+        <option>L/ha</option>
+        <option>kg/ha</option>
+      </select>
+    `;
+    document.getElementById('produtos').appendChild(div);
+  }
+
+  function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+
+    let y = 10;
+
+    pdf.setFontSize(14);
+    pdf.text("Relatório de Aplicação de Herbicidas", 10, y);
+    y += 10;
+
+    pdf.setFontSize(10);
+    pdf.text(`Produtor: ${produtor.value}`, 10, y); y += 6;
+    pdf.text(`Fazenda: ${fazenda.value}`, 10, y); y += 6;
+    pdf.text(`Operador: ${operador.value}`, 10, y); y += 6;
+    pdf.text(`Data: ${data.value}`, 10, y); y += 8;
+
+    pdf.text(`Área: ${area.value} ha`, 10, y); y += 6;
+    pdf.text(`Volume de calda: ${volumeCalda.value} L/ha`, 10, y); y += 6;
+    pdf.text(`Volume total: ${volumeTotal.value} L`, 10, y); y += 10;
+
+    pdf.text("Produtos Aplicados:", 10, y);
+    y += 6;
+
+    document.querySelectorAll('.produto').forEach((p, i) => {
+      const nome = p.querySelector('.nomeProduto').value;
+      const dose = p.querySelector('.dose').value;
+      const unidade = p.querySelector('.unidade').value;
+
+      pdf.text(`${i + 1}. ${nome} - ${dose} ${unidade}`, 12, y);
+      y += 6;
+    });
+
+    pdf.save("relatorio_aplicacao.pdf");
+  }
+</script>
+
+</body>
+</html>
